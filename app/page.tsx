@@ -162,7 +162,6 @@ export default function IlantPrototype() {
   const renderMember = () => {
     switch (screen) {
       case 'welcome': return <WelcomeScreen navigate={navigate} />;
-      case 'onboarding-how': return <OnboardingHowItWorks navigate={navigate} />;
       case 'onboarding-style': return <OnboardingStyle navigate={navigate} data={data} update={update} />;
       case 'onboarding-nudges': return <OnboardingNudges navigate={navigate} data={data} update={update} />;
       case 'onboarding-firstlog': return <OnboardingFirstLog navigate={navigate} data={data} updateMany={updateMany} />;
@@ -277,7 +276,7 @@ function WelcomeScreen({ navigate }: any) {
 
       <div className="px-6 pb-8 pt-6">
         <button
-          onClick={() => navigate('onboarding-how')}
+          onClick={() => navigate('onboarding-style')}
           className="w-full py-4 rounded-2xl font-medium text-base transition active:scale-[0.98]"
           style={{ background: COLORS.yellow, color: COLORS.tealDeep }}
         >
@@ -302,57 +301,6 @@ function ValueRow({ emoji, title, subtitle }: any) {
   );
 }
 
-/* HOW IT WORKS (intro before steps) */
-
-function OnboardingHowItWorks({ navigate }: any) {
-  return (
-    <div className="flex flex-col h-full" style={{ background: COLORS.cream }}>
-      <StatusBar />
-      <div className="px-6 pt-2 pb-3 flex items-center gap-3">
-        <button onClick={() => navigate('welcome')}><Icon name="arrow-left" size={22} color={COLORS.ink} /></button>
-        <div className="flex-1" />
-      </div>
-
-      <div className="flex-1 px-6 pt-4 overflow-y-auto">
-        <h2 className="text-[26px] leading-[1.2] mb-2" style={{ color: COLORS.ink, fontFamily: SERIF, fontWeight: 500 }}>
-          The cycle that makes this work.
-        </h2>
-        <p className="text-[14px] leading-relaxed mb-7" style={{ color: COLORS.inkSoft }}>
-          Every dietitian call begins with a clean 7-day picture of what you ate.
-        </p>
-
-        <div className="space-y-3">
-          <CycleStep emoji="📱" title="You log throughout the week" sub="A few seconds at a time. Photo, voice, or text." />
-          <CycleStep emoji="🧪" title="We prep your RD" sub="Your week is summarized into a clean clinical snapshot." />
-          <CycleStep emoji="👩🏻‍⚕️" title="Laura reviews before your call" sub="She arrives prepared. The 30 minutes is yours." />
-          <CycleStep emoji="📈" title="Your plan adapts each cycle" sub="Targets and tasks evolve based on what's actually happening." last />
-        </div>
-      </div>
-
-      <div className="px-6 pb-8 pt-4">
-        <PrimaryButton onClick={() => navigate('onboarding-style')}>Let's set you up</PrimaryButton>
-      </div>
-    </div>
-  );
-}
-
-function CycleStep({ emoji, title, sub, last }: any) {
-  return (
-    <div className="flex items-start gap-3">
-      <div className="flex flex-col items-center">
-        <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-[20px]" style={{ background: COLORS.tealSoft, border: `1.5px solid ${COLORS.teal}33` }}>
-          {emoji}
-        </div>
-        {!last && <div className="w-px h-5 mt-1" style={{ background: COLORS.border }} />}
-      </div>
-      <div className="flex-1 pb-2 pt-1.5">
-        <div className="text-[14px] font-semibold" style={{ color: COLORS.ink }}>{title}</div>
-        <div className="text-[12.5px] mt-0.5" style={{ color: COLORS.inkSoft }}>{sub}</div>
-      </div>
-    </div>
-  );
-}
-
 /* STEP 1 - LOGGING STYLE */
 
 function OnboardingStyle({ navigate, data, update }: any) {
@@ -365,7 +313,7 @@ function OnboardingStyle({ navigate, data, update }: any) {
     <div className="flex flex-col h-full" style={{ background: COLORS.cream }}>
       <StatusBar />
       <div className="px-6 pt-2 pb-3 flex items-center gap-3">
-        <button onClick={() => navigate('onboarding-how')}><Icon name="arrow-left" size={22} color={COLORS.ink} /></button>
+        <button onClick={() => navigate('welcome')}><Icon name="arrow-left" size={22} color={COLORS.ink} /></button>
         <div className="flex-1"><ProgressBar pct={33} /></div>
       </div>
 
@@ -632,6 +580,8 @@ function FirstLogCelebration({ navigate, updateMany }: any) {
 /* HOME SCREEN */
 
 function HomeScreen({ navigate, data }: any) {
+  // Default-collapse intake for Quick Capture members - their logs don't track macros so a zero ring is counterproductive
+  const [intakeHidden, setIntakeHidden] = useState(data.loggingStyle === 'quick');
   const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const todayIndex = 4;
   const completedDays = data.streakWeek;
@@ -691,13 +641,10 @@ function HomeScreen({ navigate, data }: any) {
           </div>
         </div>
 
-        {/* Streak card with fire emoji + 1 week streak */}
+        {/* Streak card - no fire emoji, weekly framing supports persona without demanding perfection */}
         <div className="p-4 rounded-2xl" style={{ background: '#FFF', border: `1px solid ${COLORS.border}` }}>
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[15px]">🔥</span>
-              <span className="text-[13px] font-semibold" style={{ color: COLORS.ink }}>This week</span>
-            </div>
+            <span className="text-[13px] font-semibold" style={{ color: COLORS.ink }}>This week</span>
             <span className="text-[11.5px] font-semibold px-2.5 py-1 rounded-full" style={{ background: COLORS.yellowSoft, color: COLORS.tealDeep }}>
               1 week streak
             </span>
@@ -725,56 +672,74 @@ function HomeScreen({ navigate, data }: any) {
           </p>
         </div>
 
-        {/* Today's intake - data only, no AI commentary */}
-        <div className="p-4 rounded-2xl" style={{ background: '#FFF', border: `1px solid ${COLORS.border}` }}>
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h3 className="text-[15px] font-semibold" style={{ color: COLORS.ink, fontFamily: SERIF }}>Today's intake</h3>
-              <div className="text-[11px] mt-0.5" style={{ color: COLORS.inkMuted }}>
-                {data.targetsConfirmedByRD ? 'Targets set with Laura' : 'Default targets · Laura sets yours Wednesday'}
+        {/* Today's intake - hideable. Defaults collapsed for Quick Capture members */}
+        {!intakeHidden ? (
+          <div className="p-4 rounded-2xl" style={{ background: '#FFF', border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <h3 className="text-[15px] font-semibold" style={{ color: COLORS.ink, fontFamily: SERIF }}>Today's intake</h3>
+                <div className="text-[11px] mt-0.5" style={{ color: COLORS.inkMuted }}>
+                  {data.targetsConfirmedByRD ? 'Targets set with Laura' : 'Default targets · Laura sets yours Wednesday'}
+                </div>
+              </div>
+              <button
+                onClick={() => setIntakeHidden(true)}
+                className="w-7 h-7 rounded-full flex items-center justify-center -mt-1 -mr-1"
+                style={{ background: COLORS.borderLight }}
+                aria-label="Hide intake"
+              >
+                <Icon name="close" size={13} color={COLORS.inkSoft} strokeWidth={2} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4 mb-3">
+              <div className="relative w-[88px] h-[88px] flex-shrink-0">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke={COLORS.borderLight} strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke={COLORS.teal} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${calPct * 2.64} 264`} />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="text-[18px] font-semibold leading-none" style={{ color: COLORS.ink, fontFamily: SERIF }}>{totals.cal}</div>
+                  <div className="text-[9px] mt-0.5" style={{ color: COLORS.inkMuted }}>of {data.targets.cal}</div>
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-2">
+                {macroData.map(m => {
+                  const pct = Math.min(100, (m.val / m.target) * 100);
+                  return (
+                    <div key={m.label}>
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-[11.5px] font-medium" style={{ color: COLORS.inkSoft }}>{m.label}</span>
+                        <span className="text-[11px]" style={{ color: COLORS.inkMuted }}>
+                          <span className="font-semibold" style={{ color: COLORS.ink }}>{m.val}g</span> / {m.target}g
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: COLORS.borderLight }}>
+                        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: m.color }} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-4 mb-3">
-            <div className="relative w-[88px] h-[88px] flex-shrink-0">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" fill="none" stroke={COLORS.borderLight} strokeWidth="8" />
-                <circle cx="50" cy="50" r="42" fill="none" stroke={COLORS.teal} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${calPct * 2.64} 264`} />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <div className="text-[18px] font-semibold leading-none" style={{ color: COLORS.ink, fontFamily: SERIF }}>{totals.cal}</div>
-                <div className="text-[9px] mt-0.5" style={{ color: COLORS.inkMuted }}>of {data.targets.cal}</div>
+            {hasQuickToday && (
+              <div className="text-[11px] flex items-start gap-1.5 pt-2" style={{ color: COLORS.inkMuted, borderTop: `1px solid ${COLORS.borderLight}` }}>
+                <span className="mt-0.5">·</span>
+                <span>Quick logs not counted in macros · Switch to Detailed Entry for live tracking</span>
               </div>
-            </div>
-
-            <div className="flex-1 space-y-2">
-              {macroData.map(m => {
-                const pct = Math.min(100, (m.val / m.target) * 100);
-                return (
-                  <div key={m.label}>
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[11.5px] font-medium" style={{ color: COLORS.inkSoft }}>{m.label}</span>
-                      <span className="text-[11px]" style={{ color: COLORS.inkMuted }}>
-                        <span className="font-semibold" style={{ color: COLORS.ink }}>{m.val}g</span> / {m.target}g
-                      </span>
-                    </div>
-                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: COLORS.borderLight }}>
-                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: m.color }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            )}
           </div>
-
-          {hasQuickToday && (
-            <div className="text-[11px] flex items-start gap-1.5 pt-2" style={{ color: COLORS.inkMuted, borderTop: `1px solid ${COLORS.borderLight}` }}>
-              <span className="mt-0.5">·</span>
-              <span>Quick logs not counted in macros · Switch to Detailed Entry for live tracking</span>
-            </div>
-          )}
-        </div>
+        ) : (
+          <button
+            onClick={() => setIntakeHidden(false)}
+            className="w-full py-2.5 rounded-xl text-[12px] font-medium transition active:scale-[0.99]"
+            style={{ background: 'transparent', color: COLORS.inkSoft, border: `1px dashed ${COLORS.border}` }}
+          >
+            Show today's intake
+          </button>
+        )}
 
         {/* Today's logs */}
         <div>
